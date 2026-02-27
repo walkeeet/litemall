@@ -148,5 +148,23 @@ public class ResponseUtil {
     public static Object unauthz() {
         return fail(506, "无操作权限");
     }
+
+    /**
+     * 判断响应是否成功
+     *
+     * @param response 响应对象
+     * @return 是否成功
+     */
+    public static boolean isOk(Object response) {
+        if (response == null) {
+            return false;
+        }
+        if (response instanceof Map) {
+            Map<?, ?> map = (Map<?, ?>) response;
+            Object errno = map.get("errno");
+            return errno != null && errno.equals(0);
+        }
+        return false;
+    }
 }
 
