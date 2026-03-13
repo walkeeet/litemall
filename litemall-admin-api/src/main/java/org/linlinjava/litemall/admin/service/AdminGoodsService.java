@@ -5,6 +5,7 @@ import org.apache.commons.logging.LogFactory;
 import org.linlinjava.litemall.admin.dto.GoodsAllinone;
 import org.linlinjava.litemall.admin.vo.CatVo;
 import org.linlinjava.litemall.core.qcode.QCodeService;
+import org.linlinjava.litemall.core.redis.RedisStreamService;
 import org.linlinjava.litemall.core.util.ResponseUtil;
 import org.linlinjava.litemall.db.domain.*;
 import org.linlinjava.litemall.db.service.*;
@@ -41,6 +42,8 @@ public class AdminGoodsService {
     private LitemallCartService cartService;
     @Autowired
     private QCodeService qCodeService;
+    @Autowired
+    private RedisStreamService redisStreamService;
 
     public Object list(Integer goodsId, String goodsSn, String name,
                        Integer page, Integer limit, String sort, String order) {
@@ -152,6 +155,13 @@ public class AdminGoodsService {
         LitemallGoodsSpecification[] specifications = goodsAllinone.getSpecifications();
         LitemallGoodsProduct[] products = goodsAllinone.getProducts();
 
+        // 查询原商品信息，用于价格比较
+        LitemallGoods oldGoods = goodsService.findById(goods.getId());
+        BigDecimal oldPrice = null;
+        if (oldGoods != null) {
+            oldPrice = oldGoods.getRetailPrice();
+        }
+
         //将生成的分享图片地址写入数据库
         String url = qCodeService.createGoodShareImage(goods.getId().toString(), goods.getPicUrl(), goods.getName());
         goods.setShareUrl(url);
@@ -169,6 +179,13 @@ public class AdminGoodsService {
         // 商品基本信息表litemall_goods
         if (goodsService.updateById(goods) == 0) {
             throw new RuntimeException("更新数据失败");
+        }
+
+        // 检查是否降价，如果是则发送消息到Redis Stream
+        if (oldPrice != null && retailPrice.compareTo(oldPrice) < 0) {
+            logger.info("商品降价: goodsId={}, goodsName={}, 原价={}, 新价={}",
+                    goods.getId(), goods.getName(), oldPrice, retailPrice);
+            redisStreamService.sendPriceDropMessage(goods.getId(), goods.getName(), oldPrice, retailPrice);
         }
 
         Integer gid = goods.getId();
