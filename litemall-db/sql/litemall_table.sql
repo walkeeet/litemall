@@ -835,3 +835,51 @@ CREATE TABLE `litemall_user` (
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2019-12-16 23:12:57
+
+--
+-- Table structure for table `litemall_goods_subscription`
+--
+
+DROP TABLE IF EXISTS `litemall_goods_subscription`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `litemall_goods_subscription` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `goods_id` int(11) NOT NULL DEFAULT '0' COMMENT '商品ID',
+  `original_price` decimal(10,2) NOT NULL DEFAULT '0.00' COMMENT '订阅时的商品价格',
+  `expected_price` decimal(10,2) DEFAULT NULL COMMENT '期望降价价格（可选）',
+  `is_notified` tinyint(1) DEFAULT '0' COMMENT '是否已通知',
+  `notify_time` datetime DEFAULT NULL COMMENT '通知时间',
+  `add_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `deleted` tinyint(1) DEFAULT '0' COMMENT '逻辑删除',
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  KEY `goods_id` (`goods_id`),
+  UNIQUE KEY `user_goods_unique` (`user_id`, `goods_id`, `deleted`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='商品降价订阅表';
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `litemall_notice_user`
+--
+
+DROP TABLE IF EXISTS `litemall_notice_user`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8 */;
+CREATE TABLE `litemall_notice_user` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL DEFAULT '0' COMMENT '用户ID',
+  `title` varchar(127) NOT NULL DEFAULT '' COMMENT '通知标题',
+  `content` varchar(511) NOT NULL DEFAULT '' COMMENT '通知内容',
+  `type` tinyint(3) NOT NULL DEFAULT '0' COMMENT '通知类型：0-系统通知，1-降价通知，2-订单通知',
+  `read_time` datetime DEFAULT NULL COMMENT '阅读时间，如果是NULL则是未读状态',
+  `add_time` datetime DEFAULT NULL COMMENT '创建时间',
+  `update_time` datetime DEFAULT NULL COMMENT '更新时间',
+  `deleted` tinyint(1) DEFAULT '0' COMMENT '逻辑删除',
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  KEY `read_time` (`read_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户站内信通知表';
+/*!40101 SET character_set_client = @saved_cs_client */;
