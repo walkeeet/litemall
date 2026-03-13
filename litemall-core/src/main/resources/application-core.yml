@@ -1,3 +1,17 @@
+spring:
+  redis:
+    host: localhost
+    port: 6379
+    password:
+    database: 0
+    lettuce:
+      pool:
+        max-active: 8
+        max-wait: -1ms
+        max-idle: 8
+        min-idle: 0
+    timeout: 3000ms
+
 litemall:
   # 开发者应该设置成自己的wx相关信息
   wx:
